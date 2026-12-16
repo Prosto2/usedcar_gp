@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Подбор б/у автомобиля методом целевого программирования</h1>
+<div class="card">
+  <p>Сервис помогает выбрать подержанный автомобиль из каталога ({{ cars_count }} предложений).
+     Вы задаёте <b>цели</b> по семи параметрам: цена, пробег, возраст, расход топлива, мощность,
+     объём багажника и стоимость страховки. Например: «цена не больше 1,8 млн», «мощность не меньше 130 л.с.».</p>
+  <p>Затем решается задача <b>классического целевого программирования</b> (Classical Goal Programming):
+     ищется автомобиль с наименьшей суммой нежелательных отклонений от ваших целей.
+     Задача решается многократно, поэтому в результате получается рейтинг.</p>
+  <div class="actions">
+    {% if user %}
+      <a class="btn" href="/profile">Задать цели и подобрать</a>
+    {% else %}
+      <a class="btn" href="/register">Зарегистрироваться</a>
+      <a class="btn secondary" href="/login">Войти</a>
+    {% endif %}
+    <a class="btn secondary" href="/cars">Смотреть каталог</a>
+  </div>
+</div>
+<div class="card">
+  <h2 style="margin-top:0">Модель</h2>
+  <div class="formula">
+    x<sub>j</sub> ∈ {0,1} — выбран ли автомобиль j;&nbsp;&nbsp; Σ<sub>j</sub> x<sub>j</sub> = 1<br>
+    цель i:&nbsp; Σ<sub>j</sub> a<sub>ij</sub>·x<sub>j</sub> + n<sub>i</sub> − p<sub>i</sub> = b<sub>i</sub>,&nbsp;&nbsp; n<sub>i</sub>, p<sub>i</sub> ≥ 0<br>
+    min z = Σ<sub>i</sub> ( n<sub>i</sub>/b<sub>i</sub> [для «не меньше», «около»] + p<sub>i</sub>/b<sub>i</sub> [для «не больше», «около»] )
+  </div>
+  <p class="muted">a<sub>ij</sub> — значение параметра i у автомобиля j, b<sub>i</sub> — ваше целевое значение.
+     Отклонения делятся на b<sub>i</sub>, чтобы не складывать рубли с километрами.</p>
+</div>
+{% endblock %}

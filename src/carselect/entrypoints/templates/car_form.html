@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{% if car %}Редактирование: {{ car.title }}{% else %}Новый автомобиль{% endif %}</h1>
+<form class="card" method="post" action="{% if car %}/cars/{{ car.id }}/edit{% else %}/cars/new{% endif %}">
+  <div class="form-grid">
+    <label for="brand">Марка</label><input id="brand" name="brand" value="{{ values.brand or '' }}" required>
+    <label for="model">Модель</label><input id="model" name="model" value="{{ values.model or '' }}" required>
+    <label for="year">Год выпуска</label><input id="year" type="number" name="year" value="{{ values.year or '' }}" required>
+    <label for="price">Цена, ₽</label><input id="price" type="number" name="price" value="{{ values.price or '' }}" min="0" required>
+    <label for="mileage">Пробег, км</label><input id="mileage" type="number" name="mileage" value="{{ values.mileage if values.mileage is not none else '' }}" min="0" required>
+    <label for="consumption">Расход, л/100 км</label><input id="consumption" type="number" step="0.1" name="consumption" value="{{ values.consumption or '' }}" min="0" required>
+    <label for="power">Мощность, л.с.</label><input id="power" type="number" name="power" value="{{ values.power or '' }}" min="0" required>
+    <label for="trunk">Багажник, л</label><input id="trunk" type="number" name="trunk" value="{{ values.trunk or '' }}" min="0" required>
+    <label for="insurance">Страховка в год, ₽</label><input id="insurance" type="number" name="insurance" value="{{ values.insurance or '' }}" min="0" required>
+    <label for="body">Кузов</label>
+    <select id="body" name="body">{% for b in BODY_TYPES %}<option {% if values.body == b %}selected{% endif %}>{{ b }}</option>{% endfor %}</select>
+    <label for="transmission">КПП</label>
+    <select id="transmission" name="transmission">{% for t in TRANSMISSIONS %}<option {% if values.transmission == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+    <label for="fuel">Топливо</label>
+    <select id="fuel" name="fuel">{% for f in FUELS %}<option {% if values.fuel == f %}selected{% endif %}>{{ f }}</option>{% endfor %}</select>
+    <label for="city">Город</label><input id="city" name="city" value="{{ values.city or '' }}">
+    <label for="description">Описание</label><textarea id="description" name="description" rows="3">{{ values.description or '' }}</textarea>
+  </div>
+  <div class="actions"><button class="btn">Сохранить</button>
+    <a class="btn secondary" href="{% if car %}/cars/{{ car.id }}{% else %}/cars{% endif %}">Отмена</a></div>
+</form>
+{% endblock %}

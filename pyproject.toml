@@ -1,0 +1,9 @@
+[project]
+name = "carselect"
+version = "1.0.0"
+description = "Сервис подбора б/у автомобиля методом классического целевого программирования"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

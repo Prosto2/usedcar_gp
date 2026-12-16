@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Регистрация</h1>
+<form class="card" method="post" action="/register">
+  <div class="form-grid">
+    <label for="username">Имя пользователя</label><input id="username" name="username" required>
+    <label for="password">Пароль</label><input id="password" name="password" type="password" required>
+  </div>
+  <div class="actions"><button class="btn">Создать аккаунт</button>
+    <span class="muted">Уже есть аккаунт? <a href="/login">Войти</a></span></div>
+</form>
+{% endblock %}

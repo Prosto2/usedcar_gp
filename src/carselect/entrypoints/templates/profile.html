@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Мои цели</h1>
+<form method="post" action="/profile">
+  <div class="card">
+    <p class="muted">Включите нужные параметры и задайте целевые значения.
+      <b>Мягкая цель</b> может быть нарушена, но каждое нарушение увеличивает штраф.
+      <b>Жёсткое ограничение</b> нарушать нельзя: автомобили, которые ему не удовлетворяют, в подбор не попадут.</p>
+    <table>
+      <tr><th>Учитывать</th><th>Параметр</th><th>Тип цели</th><th>Целевое значение</th><th>Жёсткое</th></tr>
+      {% for r in rows %}
+      {% set key = r.param.key %}
+      <tr>
+        <td><input type="checkbox" name="{{ key }}_enabled" {% if r.enabled %}checked{% endif %} aria-label="Учитывать {{ r.param.label }}"></td>
+        <td>{{ r.param.label }}</td>
+        <td>
+          <select name="{{ key }}_kind" aria-label="Тип цели {{ r.param.label }}">
+            {% for k in GoalKind %}
+              <option value="{{ k.value }}" {% if r.kind == k.value %}selected{% endif %}>{{ k.label }}</option>
+            {% endfor %}
+          </select>
+        </td>
+        <td><input type="text" class="num" name="{{ key }}_target" value="{{ r.target | fmt }}" aria-label="Цель {{ r.param.label }}"> {{ r.param.unit }}</td>
+        <td><input type="checkbox" name="{{ key }}_hard" {% if r.hard %}checked{% endif %} aria-label="Жёсткое {{ r.param.label }}"></td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">Фильтры</h2>
+    <p class="muted">Если ничего не отмечено, подходит любое значение.</p>
+    <p><b>Кузов:</b></p>
+    <div class="checks">{% for b in BODY_TYPES %}<label><input type="checkbox" name="bodies" value="{{ b }}" {% if b in filters.bodies %}checked{% endif %}> {{ b }}</label>{% endfor %}</div>
+    <p><b>КПП:</b></p>
+    <div class="checks">{% for t in TRANSMISSIONS %}<label><input type="checkbox" name="transmissions" value="{{ t }}" {% if t in filters.transmissions %}checked{% endif %}> {{ t }}</label>{% endfor %}</div>
+    <p><b>Топливо:</b></p>
+    <div class="checks">{% for f in FUELS %}<label><input type="checkbox" name="fuels" value="{{ f }}" {% if f in filters.fuels %}checked{% endif %}> {{ f }}</label>{% endfor %}</div>
+  </div>
+  <div class="actions"><button class="btn">Сохранить цели</button></div>
+</form>
+
+<form class="card" method="post" action="/select" style="margin-top:16px">
+  <h2 style="margin-top:0">Подбор</h2>
+  <p class="muted">Подбор запускается по сохранённым целям.</p>
+  <label>Сколько вариантов показать: <input type="number" name="top_n" value="10" min="1" max="50" style="width:80px"></label>
+  <div class="actions"><button class="btn">Подобрать автомобиль</button></div>
+</form>
+{% endblock %}

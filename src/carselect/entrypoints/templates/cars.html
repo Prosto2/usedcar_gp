@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Каталог автомобилей</h1>
+<form class="filters card" method="get" action="/cars">
+  <label>Марка
+    <select name="brand"><option value="">любая</option>
+      {% for b in brands %}<option {% if q.brand == b %}selected{% endif %}>{{ b }}</option>{% endfor %}</select></label>
+  <label>Кузов
+    <select name="body"><option value="">любой</option>
+      {% for b in BODY_TYPES %}<option {% if q.body == b %}selected{% endif %}>{{ b }}</option>{% endfor %}</select></label>
+  <label>КПП
+    <select name="transmission"><option value="">любая</option>
+      {% for t in TRANSMISSIONS %}<option {% if q.transmission == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+  <label>Топливо
+    <select name="fuel"><option value="">любое</option>
+      {% for f in FUELS %}<option {% if q.fuel == f %}selected{% endif %}>{{ f }}</option>{% endfor %}</select></label>
+  <label>Цена до, ₽ <input type="number" name="price_max" value="{{ q.price_max }}" min="0" step="50000"></label>
+  <label>Сортировка
+    <select name="sort">
+      {% for key, label in [("price","цена"),("mileage","пробег"),("year","год"),("consumption","расход"),("power","мощность"),("trunk","багажник"),("insurance","страховка"),("recommended_count","популярность")] %}
+      <option value="{{ key }}" {% if q.sort == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></label>
+  <label>Порядок
+    <select name="order"><option value="asc" {% if q.order == 'asc' %}selected{% endif %}>по возрастанию</option>
+      <option value="desc" {% if q.order == 'desc' %}selected{% endif %}>по убыванию</option></select></label>
+  <button class="btn">Применить</button>
+  <a class="btn secondary" href="/cars">Сбросить</a>
+</form>
+
+<form method="get" action="/compare">
+<table>
+  <tr><th></th><th>Автомобиль</th><th class="num">Цена, ₽</th><th class="num">Пробег, км</th><th class="num">Расход</th>
+      <th class="num">Мощность</th><th class="num">Багажник, л</th><th class="num">Страховка, ₽</th><th>Кузов / КПП / топливо</th><th>Город</th><th class="num">Реком.</th></tr>
+  {% for c in cars %}
+  <tr>
+    <td><input type="checkbox" name="ids" value="{{ c.id }}" aria-label="Сравнить {{ c.title }}"></td>
+    <td><a href="/cars/{{ c.id }}">{{ c.title }}</a></td>
+    <td class="num">{{ c.price | fmt }}</td>
+    <td class="num">{{ c.mileage | fmt }}</td>
+    <td class="num">{{ c.consumption | fmt }}</td>
+    <td class="num">{{ c.power }}</td>
+    <td class="num">{{ c.trunk }}</td>
+    <td class="num">{{ c.insurance | fmt }}</td>
+    <td>{{ c.body }} · {{ c.transmission }} · {{ c.fuel }}</td>
+    <td>{{ c.city }}</td>
+    <td class="num">{{ c.recommended_count or 0 }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="11">Ничего не найдено</td></tr>
+  {% endfor %}
+</table>
+<div class="actions">
+  <button class="btn secondary">Сравнить отмеченные</button>
+  {% if user %}<a class="btn" href="/cars/new">Добавить автомобиль</a>{% endif %}
+  <span class="muted">Найдено: {{ cars | length }}. «Реком.» — сколько раз автомобиль попадал в тройку лучших в подборах.</span>
+</div>
+</form>
+{% endblock %}

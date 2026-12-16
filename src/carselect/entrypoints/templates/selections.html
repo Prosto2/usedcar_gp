@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>История подборов</h1>
+{% if items %}
+<table>
+  <tr><th>Дата</th><th>Лучший вариант</th><th class="num">z, %</th><th class="num">Вариантов</th><th></th></tr>
+  {% for s in items %}
+  <tr>
+    <td>{{ s.created_at.strftime("%d.%m.%Y %H:%M") }}</td>
+    <td>{{ s.results[0].car_title if s.results else "—" }}</td>
+    <td class="num">{{ "%.2f" | format(s.results[0].score_pct) if s.results else "—" }}</td>
+    <td class="num">{{ s.results | length }}</td>
+    <td><a href="/selections/{{ s.id }}">открыть</a></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<div class="card">Подборов пока нет. <a href="/profile">Задать цели</a></div>
+{% endif %}
+{% endblock %}

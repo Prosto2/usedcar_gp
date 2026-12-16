@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ car.title }}</h1>
+<div class="card">
+  <table style="max-width:560px">
+    <tr><th>Цена</th><td>{{ car.price | fmt }} ₽</td></tr>
+    <tr><th>Пробег</th><td>{{ car.mileage | fmt }} км</td></tr>
+    <tr><th>Год выпуска / возраст</th><td>{{ car.year }} / {{ car.age(current_year) }} лет</td></tr>
+    <tr><th>Расход топлива</th><td>{{ car.consumption | fmt }} л/100 км</td></tr>
+    <tr><th>Мощность</th><td>{{ car.power }} л.с.</td></tr>
+    <tr><th>Объём багажника</th><td>{{ car.trunk }} л</td></tr>
+    <tr><th>Страховка в год</th><td>{{ car.insurance | fmt }} ₽</td></tr>
+    <tr><th>Кузов</th><td>{{ car.body }}</td></tr>
+    <tr><th>КПП</th><td>{{ car.transmission }}</td></tr>
+    <tr><th>Топливо</th><td>{{ car.fuel }}</td></tr>
+    <tr><th>Город</th><td>{{ car.city }}</td></tr>
+    <tr><th>Рекомендован (топ-3)</th><td>{{ car.recommended_count or 0 }} раз</td></tr>
+  </table>
+  {% if car.description %}<p>{{ car.description }}</p>{% endif %}
+  <div class="actions">
+    <a class="btn secondary" href="/cars">← В каталог</a>
+    {% if user %}
+      <a class="btn" href="/cars/{{ car.id }}/edit">Редактировать</a>
+      <form method="post" action="/cars/{{ car.id }}/delete" style="display:inline"><button class="btn danger">Удалить</button></form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

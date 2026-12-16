@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Результат подбора</h1>
+<p class="muted">{{ sel.created_at.strftime("%d.%m.%Y %H:%M") }} · метод: классическое целевое программирование ·
+  чем меньше суммарное отклонение z, тем лучше</p>
+
+<div class="card">
+  <b>Цели:</b>
+  {% for g in soft %}<span class="pill">{{ PARAMETERS[g.param].label }} {{ g.kind.label }} {{ g.target | fmt }} {{ PARAMETERS[g.param].unit }}</span> {% endfor %}
+  {% if hard %}<br><b>Жёсткие ограничения:</b>
+  {% for g in hard %}<span class="pill">{{ PARAMETERS[g.param].label }} {{ g.kind.label }} {{ g.target | fmt }} {{ PARAMETERS[g.param].unit }}</span> {% endfor %}{% endif %}
+  {% if sel.filters.bodies or sel.filters.transmissions or sel.filters.fuels %}<br><b>Фильтры:</b>
+    {{ (sel.filters.bodies + sel.filters.transmissions + sel.filters.fuels) | join(", ") }}{% endif %}
+</div>
+
+<form method="get" action="/compare">
+<div class="scroll"><table class="results">
+  <tr>
+    <th></th><th class="num">#</th><th>Автомобиль</th><th>z, %</th>
+        {% for g in columns %}<th class="num">{{ PARAMETERS[g.param].label }}<span class="cell-sub muted">{{ g.kind.label }} {{ g.target | fmt }}{% if g.hard %} · жёстко{% endif %}</span></th>{% endfor %}
+  </tr>
+    {% for r, cells in rows %}
+  <tr>
+    <td><input type="checkbox" name="ids" value="{{ r.car_id }}" {% if loop.index <= 3 %}checked{% endif %} aria-label="Сравнить {{ r.car_title }}"></td>
+    <td class="num">{{ r.rank }}</td>
+    <td><a href="/cars/{{ r.car_id }}">{{ r.car_title }}</a></td>
+    <td>
+      <b>{{ "%.2f" | format(r.score_pct) }}</b>
+      <div class="bar"><span class="{% if loop.first %}best{% endif %}" style="width: {{ (100 * r.score_pct / max_score) | round(1) }}%"></span></div>
+    </td>
+    {% for o in cells %}
+    <td class="num">
+      {% if o is none %}—
+      {% else %}
+      {{ o.achieved | fmt }}
+      {% if o.hard %}<span class="cell-sub muted">✓ жёсткое, соблюдено</span>
+      {% elif o.satisfied %}<span class="cell-sub ok">✓ выполнена</span>
+      {% else %}<span class="cell-sub {% if o.penalty_pct > 15 %}bad{% else %}warn{% endif %}">
+        {% if o.under > 0 and o.kind != 'at_most' %}недобор {{ o.under | fmt }}{% else %}превышение {{ o.over | fmt }}{% endif %}
+        ({{ "%.1f" | format(o.penalty_pct) }}%)</span>{% endif %}
+      {% endif %}
+    </td>
+    {% endfor %}
+  </tr>
+  {% endfor %}
+</table></div>
+<div class="actions"><button class="btn secondary">Сравнить отмеченные</button>
+  <a class="btn secondary" href="/profile">Изменить цели</a></div>
+</form>
+{% endblock %}

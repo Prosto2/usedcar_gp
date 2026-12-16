@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Сравнение автомобилей</h1>
+{% if cars | length < 2 %}
+<div class="card">Отметьте хотя бы два автомобиля в <a href="/cars">каталоге</a> или в результатах подбора.</div>
+{% else %}
+{% set rows = [
+  ("Цена, ₽", "price", "min"), ("Пробег, км", "mileage", "min"), ("Возраст, лет", "age", "min"),
+  ("Расход, л/100 км", "consumption", "min"), ("Мощность, л.с.", "power", "max"),
+  ("Багажник, л", "trunk", "max"), ("Страховка, ₽/год", "insurance", "min")] %}
+<table>
+  <tr><th>Параметр</th>{% for c in cars %}<th><a href="/cars/{{ c.id }}">{{ c.title }}</a></th>{% endfor %}</tr>
+  {% for label, key, better in rows %}
+    {% set values = [] %}
+    {% for c in cars %}{% set _ = values.append(c.param(key, current_year)) %}{% endfor %}
+    {% set best = (values | min) if better == "min" else (values | max) %}
+    <tr><th>{{ label }}</th>
+      {% for v in values %}<td class="num {% if v == best %}ok{% endif %}">{{ v | fmt }}{% if v == best %} ★{% endif %}</td>{% endfor %}
+    </tr>
+  {% endfor %}
+  <tr><th>Кузов / КПП / топливо</th>{% for c in cars %}<td>{{ c.body }} · {{ c.transmission }} · {{ c.fuel }}</td>{% endfor %}</tr>
+  <tr><th>Город</th>{% for c in cars %}<td>{{ c.city }}</td>{% endfor %}</tr>
+</table>
+<p class="muted">★ — лучшее значение параметра среди сравниваемых.</p>
+{% endif %}
+{% endblock %}
